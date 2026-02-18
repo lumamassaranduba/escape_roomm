@@ -3,41 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aventuras de Lã e Lu</title>
+    <title>Lã & Lu: Missão Sincronia</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background-color: #0d0d0d; color: white; font-family: sans-serif; overflow: hidden; }
-        canvas { background: #151515; border: 5px solid #333; border-radius: 12px; display: block; margin: 0 auto; }
-        .kbd-key { background: #222; color: #00ff88; padding: 3px 8px; border-radius: 4px; border: 1px solid #444; font-weight: bold; }
+        body { background-color: #0d0d0d; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; min-height: 100vh; }
+        
+        /* Layout do Jogo */
+        .game-container { position: relative; margin-top: 20px; }
+        canvas { 
+            background: #151515; 
+            border: 4px solid #333; 
+            border-radius: 12px; 
+            display: block; 
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.1);
+        }
+
+        /* UI de Suporte */
+        .kbd-key { 
+            background: #222; 
+            color: #00ff88; 
+            padding: 2px 8px; 
+            border-radius: 4px; 
+            border: 1px solid #444; 
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .status-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .progress { background-color: #222; border-radius: 10px; overflow: hidden; }
+        
+        /* Estilo da Porta */
+        .door-label { font-size: 10px; font-weight: bold; text-align: center; color: white; }
     </style>
 </head>
 <body>
 
-<div class="container py-3">
-    <div class="row align-items-center mb-2">
-        <div class="col-8">
-            <h1 class="h2 fw-bold text-success mb-0">LÃ<span class="text-white">&</span> <span class="text-info">LU</span></h1>
+<div class="container py-4">
+    <div class="row align-items-center mb-4 bg-dark p-3 rounded-4 shadow-sm border border-secondary">
+        <div class="col-md-4">
+            <h1 class="h3 fw-bold text-success mb-0">LÃ <span class="text-white">&</span> <span class="text-info">LU</span></h1>
+            <p class="small text-muted mb-0">Atravessem os perigos juntos!</p>
         </div>
-        <div class="col-4 text-end">
-            <button class="btn btn-danger shadow" onclick="location.reload()">Reiniciar</button>
+        <div class="col-md-4 text-center">
+            <div class="small mb-1 text-uppercase fw-bold text-warning" id="levelDisplay">FASE 1 / 5</div>
+            <div class="progress" style="height: 12px;">
+                <div id="gameProgress" class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 20%"></div>
+            </div>
+        </div>
+        <div class="col-md-4 text-end">
+            <button class="btn btn-sm btn-outline-danger" onclick="location.reload()">Resetar Jogo</button>
         </div>
     </div>
 
-    <canvas id="gameCanvas" width="800" height="480"></canvas>
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="480"></canvas>
+    </div>
 
-    <div class="row mt-3 g-3 text-center">
-        <div class="col-6"><div class="p-3 bg-dark border border-success rounded-3 small">🛸 LÃ: <span class="kbd-key">W A D</span></div></div>
-        <div class="col-6"><div class="p-3 bg-dark border border-info rounded-3 small">🧚 LU: <span class="kbd-key">SETAS</span></div></div>
+    <div class="row mt-4 g-3">
+        <div class="col-sm-6">
+            <div class="card status-card text-white">
+                <div class="card-body d-flex align-items-center">
+                    <span class="display-6 me-3">🛸</span>
+                    <div>
+                        <h6 class="card-title text-success mb-1">LÃ (Player 1)</h6>
+                        <p class="small mb-0 text-muted">Controles: <span class="kbd-key">W</span> <span class="kbd-key">A</span> <span class="kbd-key">D</span></p>
+                        <p class="small mb-0 text-warning">Imunidade: <span class="fw-bold">ÁGUA</span> | Perigo: <span class="fw-bold">LAVA</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <div class="card status-card text-white">
+                <div class="card-body d-flex align-items-center">
+                    <span class="display-6 me-3">🧚</span>
+                    <div>
+                        <h6 class="card-title text-info mb-1">LU (Player 2)</h6>
+                        <p class="small mb-0 text-muted">Controles: <span class="kbd-key">↑</span> <span class="kbd-key">←</span> <span class="kbd-key">→</span></p>
+                        <p class="small mb-0 text-warning">Imunidade: <span class="fw-bold">LAVA</span> | Perigo: <span class="fw-bold">ÁGUA</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="modal fade" id="gameModal" data-bs-backdrop="static" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered text-dark">
-        <div class="modal-content border-0">
+        <div class="modal-content">
             <div class="modal-body text-center py-5">
-                <h1 id="modalTitle" class="display-5 fw-bold"></h1>
-                <p id="modalMsg" class="fs-4 my-3"></p>
-                <button class="btn btn-lg btn-primary px-5" onclick="location.reload()">Jogar de Novo</button>
+                <h1 id="modalTitle" class="display-6 fw-bold"></h1>
+                <p id="modalMsg" class="fs-5 my-3"></p>
+                <button id="modalBtn" class="btn btn-primary px-5 btn-lg shadow-sm"></button>
             </div>
         </div>
     </div>
@@ -51,53 +109,49 @@ const ctx = canvas.getContext("2d");
 const gravity = 0.5;
 const keys = {};
 
-const platforms = [
-    { x: 0, y: 440, w: 800, h: 40 },
-    { x: 50, y: 340, w: 200, h: 15 },
-    { x: 550, y: 340, w: 200, h: 15 },
-    { x: 250, y: 240, w: 300, h: 15 },
-    { x: 350, y: 130, w: 100, h: 15 }
+// CONFIGURAÇÃO DOS NÍVEIS (EXPANSIVO)
+let currentLevel = 0;
+const levels = [
+    {   // Nível 1: Tutorial
+        platforms: [{x:0, y:440, w:800, h:40}, {x:50, y:340, w:200, h:15}, {x:550, y:340, w:200, h:15}, {x:250, y:240, w:300, h:15}, {x:350, y:120, w:100, h:15}],
+        hazards: [{x:280, y:430, w:80, h:20, type:'lã', color:'#FF4500'}, {x:440, y:430, w:80, h:20, type:'lu', color:'#00D4FF'}],
+        door: {x:375, y:60, w:50, h:60}
+    },
+    {   // Nível 2: Travessia Solitária
+        platforms: [{x:0, y:440, w:800, h:40}, {x:100, y:320, w:150, h:15}, {x:300, y:250, w:150, h:15}, {x:550, y:320, w:150, h:15}],
+        hazards: [{x:250, y:430, w:300, h:20, type:'lã', color:'#FF4500'}],
+        door: {x:600, y:260, w:50, h:60}
+    },
+    {   // Nível 3: Labirinto de Salto
+        platforms: [{x:0, y:440, w:800, h:40}, {x:50, y:360, w:100, h:15}, {x:200, y:280, w:100, h:15}, {x:350, y:200, w:100, h:15}, {x:500, y:120, w:250, h:15}],
+        hazards: [{x:100, y:430, w:100, h:20, type:'lu', color:'#00D4FF'}, {x:500, y:430, w:100, h:20, type:'lã', color:'#FF4500'}],
+        door: {x:650, y:60, w:50, h:60}
+    },
+    {   // Nível 4: Sincronia Precisa
+        platforms: [{x:0, y:440, w:800, h:40}, {x:300, y:350, w:200, h:15}, {x:50, y:250, w:200, h:15}, {x:550, y:250, w:200, h:15}, {x:350, y:150, w:100, h:15}],
+        hazards: [{x:0, y:430, w:250, h:20, type:'lã', color:'#FF4500'}, {x:550, y:430, w:250, h:20, type:'lu', color:'#00D4FF'}],
+        door: {x:375, y:90, w:50, h:60}
+    },
+    {   // Nível 5: O Grande Corredor
+        platforms: [{x:0, y:440, w:800, h:40}, {x:100, y:140, w:600, h:15}],
+        hazards: [{x:50, y:430, w:100, h:20, type:'lã', color:'#FF4500'}, {x:200, y:430, w:100, h:20, type:'lu', color:'#00D4FF'}, {x:350, y:430, w:100, h:20, type:'lã', color:'#FF4500'}, {x:500, y:430, w:100, h:20, type:'lu', color:'#00D4FF'}],
+        door: {x:375, y:80, w:50, h:60}
+    }
 ];
-
-const hazards = [
-    { x: 280, y: 430, w: 100, h: 20, type: 'lava', color: '#FF4500' },
-    { x: 420, y: 430, w: 100, h: 20, type: 'water', color: '#00D4FF' }
-];
-
-const door = { x: 375, y: 70, w: 50, h: 60 };
 
 class Player {
-    constructor(x, y, src, type, controls, isImage = false) {
-        this.x = x; this.y = y; this.w = 40; this.h = 40;
-        this.type = type; this.controls = controls;
-        this.vx = 0; this.vy = 0;
-        this.grounded = false;
-        this.finished = false;
-        this.isImage = isImage;
-        this.imgLoaded = false;
-        
-        if (isImage) {
-            this.img = new Image();
-            this.img.src = src;
-            this.img.onload = () => { this.imgLoaded = true; };
-            this.img.onerror = () => { 
-                console.log("Erro ao carregar imagem: " + src + ". Usando emoji.");
-                this.isImage = false; 
-                this.icon = "🛸"; 
-            };
-        } else {
-            this.icon = src;
-        }
+    constructor(x, y, icon, type, controls) {
+        this.startX = x; this.startY = y;
+        this.x = x; this.y = y; this.w = 32; this.h = 32;
+        this.icon = icon; this.type = type; this.controls = controls;
+        this.vx = 0; this.vy = 0; this.grounded = false; this.finished = false;
     }
 
+    reset() { this.x = this.startX; this.y = this.startY; this.vx = 0; this.vy = 0; this.finished = false; }
+
     draw() {
-        if (this.isImage && this.imgLoaded) {
-            ctx.drawImage(this.img, this.x, this.y, this.w, this.h);
-        } else {
-            ctx.font = "40px Arial";
-            ctx.textAlign = "left";
-            ctx.fillText(this.icon || "🛸", this.x, this.y + 35);
-        }
+        ctx.font = "32px Arial";
+        ctx.fillText(this.icon, this.x, this.y + 28);
     }
 
     update() {
@@ -105,55 +159,83 @@ class Player {
         if (keys[this.controls.left]) this.vx = -5;
         else if (keys[this.controls.right]) this.vx = 5;
         else this.vx = 0;
-        if (keys[this.controls.up] && this.grounded) { this.vy = -13; this.grounded = false; }
+        if (keys[this.controls.up] && this.grounded) { this.vy = -12; this.grounded = false; }
+        
         this.vy += gravity; this.x += this.vx; this.y += this.vy;
         this.grounded = false;
-        platforms.forEach(p => {
+
+        const lvl = levels[currentLevel];
+        lvl.platforms.forEach(p => {
             if (this.x < p.x + p.w && this.x + this.w > p.x && this.y + this.h > p.y && this.y < p.y + p.h) {
-                if (this.vy > 0) { this.vy = 0; this.y = p.y - this.h; this.grounded = true; }
+                if (this.vy > 0 && this.y + this.h - this.vy <= p.y) { this.vy = 0; this.y = p.y - this.h; this.grounded = true; }
             }
         });
-        hazards.forEach(h => {
-            if (this.x + 10 < h.x + h.w && this.x + this.w - 10 > h.x && this.y + this.h > h.y + 5) {
-                if (this.type === 'bio' && h.type === 'lava') endGame("PERDEU!", "A LÃ queimou na lava!", "text-danger");
-                if (this.type === 'tech' && h.type === 'water') endGame("PERDEU!", "A LU morreu na água!", "text-danger");
+
+        lvl.hazards.forEach(h => {
+            if (this.x + 8 < h.x + h.w && this.x + this.w - 8 > h.x && this.y + this.h > h.y + 5) {
+                if (this.type === 'lã' && h.type === 'lã') endGame("OOPS!", "LÃ caiu na lava!", "text-danger", "Tentar Novamente");
+                if (this.type === 'lu' && h.type === 'lu') endGame("CUIDADO!", "LU tocou na água!", "text-danger", "Tentar Novamente");
             }
         });
-        if (this.x < door.x + door.w && this.x + this.w > door.x && this.y < door.y + door.h && this.y + this.h > door.y) this.finished = true;
-        if (this.x < 0) this.x = 0;
-        if (this.x > canvas.width - this.w) this.x = canvas.width - this.w;
+
+        if (this.x < lvl.door.x + lvl.door.w && this.x + this.w > lvl.door.x && this.y < lvl.door.y + lvl.door.h && this.y + this.h > lvl.door.y) this.finished = true;
+        if (this.x < 0) this.x = 0; if (this.x > canvas.width - this.w) this.x = canvas.width - this.w;
     }
 }
 
-// CONFIGURAÇÃO DOS PLAYERS
-const p1 = new Player(40, 380, "bio.png", "bio", { up: 'w', left: 'a', right: 'd' }, true);
-const p2 = new Player(720, 380, "🧚", "tech", { up: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' }, false);
+const p1 = new Player(40, 380, "🛸", "lã", { up: 'w', left: 'a', right: 'd' });
+const p2 = new Player(720, 380, "🧚", "lu", { up: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' });
 
 window.addEventListener("keydown", e => { keys[e.key] = true; keys[e.key.toLowerCase()] = true; });
 window.addEventListener("keyup", e => { keys[e.key] = false; keys[e.key.toLowerCase()] = false; });
 
-function endGame(title, msg, colorClass) {
+function endGame(title, msg, colorClass, btnText) {
     document.getElementById("modalTitle").innerText = title;
-    document.getElementById("modalTitle").className = `display-5 fw-bold ${colorClass}`;
+    document.getElementById("modalTitle").className = `display-6 fw-bold ${colorClass}`;
     document.getElementById("modalMsg").innerText = msg;
+    const btn = document.getElementById("modalBtn");
+    btn.innerText = btnText;
+    btn.onclick = () => {
+        if(title === "VITÓRIA!") nextLevel();
+        else resetLevel();
+        bootstrap.Modal.getInstance(document.getElementById('gameModal')).hide();
+        loop();
+    };
     new bootstrap.Modal(document.getElementById('gameModal')).show();
     cancelAnimationFrame(loopId);
+}
+
+function nextLevel() {
+    currentLevel++;
+    if (currentLevel >= levels.length) {
+        currentLevel = 0;
+        alert("PARABÉNS! Vocês completaram a aventura!");
+    }
+    resetLevel();
+}
+
+function resetLevel() {
+    p1.reset(); p2.reset();
+    document.getElementById("levelDisplay").innerText = `FASE ${currentLevel + 1} / ${levels.length}`;
+    document.getElementById("gameProgress").style.width = ((currentLevel + 1) / levels.length * 100) + "%";
 }
 
 let loopId;
 function loop() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const lvl = levels[currentLevel];
+    
+    // Desenha Porta
     ctx.fillStyle = (p1.finished && p2.finished) ? "#00FF88" : "#444";
-    ctx.fillRect(door.x, door.y, door.w, door.h);
-    ctx.fillStyle = "#333";
-    platforms.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
-    hazards.forEach(h => {
-        ctx.fillStyle = h.color;
-        ctx.fillRect(h.x, h.y, h.w, h.h);
-    });
-    p1.update(); p1.draw();
-    p2.update(); p2.draw();
-    if (p1.finished && p2.finished) endGame("VITÓRIA!", "Dupla em sincronia!", "text-success");
+    ctx.fillRect(lvl.door.x, lvl.door.y, lvl.door.w, lvl.door.h);
+    
+    // Desenha Plataformas e Perigos
+    ctx.fillStyle = "#333"; lvl.platforms.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
+    lvl.hazards.forEach(h => { ctx.fillStyle = h.color; ctx.fillRect(h.x, h.y, h.w, h.h); });
+
+    p1.update(); p1.draw(); p2.update(); p2.draw();
+
+    if (p1.finished && p2.finished) endGame("VITÓRIA!", "Preparem-se para o próximo desafio!", "text-success", "Próxima Fase");
     else loopId = requestAnimationFrame(loop);
 }
 loop();
